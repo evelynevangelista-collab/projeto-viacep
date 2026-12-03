@@ -41,6 +41,21 @@ form.addEventListener('submit', async (evento) => {
       return;
     }
 
+    try {
+    botaoBuscar.disabled = true; 
+    botaoBuscar.textContent = 'Buscando...';
+    exibirMensagem('Consultando CEP nos servidores...', 'carregando');
+
+    const resposta = await fetch(url);
+    if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+    const dados = await resposta.json();
+
+    if (dados.erro) {
+      exibirMensagem('CEP não encontrado na base de dados nacional.', 'erro');
+      limparCamposEndereco();
+      return;
+    }
+
     // Preenchimento dos dados retornados nos campos do formulário
     campoLogradouro.value = dados.logradouro;
     campoBairro.value = dados.bairro;
@@ -54,6 +69,12 @@ form.addEventListener('submit', async (evento) => {
     limparCamposEndereco();
   }
 });
+{
+  
+    botaoBuscar.disabled = false; 
+    botaoBuscar.textContent = 'Buscar';
+  }
+
 
 function limparCamposEndereco() {
   campoLogradouro.value = '';
@@ -74,4 +95,3 @@ campoCep.addEventListener('input', (evento) => {
   }
   evento.target.value = valor;
 });
-
